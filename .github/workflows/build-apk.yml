@@ -1,5 +1,4 @@
 name: Build HEYTON LIFE APK
-
 on:
   workflow_dispatch:
   push:
@@ -8,23 +7,17 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
-
     steps:
       - uses: actions/checkout@v4
 
       - name: Find and extract project
         run: |
-          echo "Файлы в репозитории:"
-          find . -maxdepth 3 -type f
-
-          ZIP_FILE=$(find . -maxdepth 3 -type f -iname 'HEYTON_LIFE_v0.4*.zip' | head -n 1)
-
+          ZIP_FILE=$(find . -maxdepth 3 -type f -iname 'HEYTON_LIFE_v0.5*.zip' | head -n 1)
           if [ -z "$ZIP_FILE" ]; then
-            echo "Архив v0.4 не найден!"
+            echo "Archive not found"
+            find . -maxdepth 3 -type f
             exit 1
           fi
-
-          echo "Найден архив: $ZIP_FILE"
           unzip -o "$ZIP_FILE" -d project
           cp -a project/. .
 
@@ -40,5 +33,5 @@ jobs:
 
       - uses: actions/upload-artifact@v4
         with:
-          name: heyton-life-v04-apk
+          name: heyton-life-v05-apk
           path: app/build/outputs/apk/debug/app-debug.apk
