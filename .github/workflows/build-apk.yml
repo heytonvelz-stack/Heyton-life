@@ -1,24 +1,43 @@
 name: Build HEYTON LIFE APK
+
 on:
   workflow_dispatch:
   push:
     branches: [ main ]
+
 jobs:
   build:
     runs-on: ubuntu-latest
+
     steps:
       - uses: actions/checkout@v4
-      - name: Extract project
+
+      - name: Find and extract project
         run: |
-          unzip -o HEYTON_LIFE_v0.4_source.zip -d project
+          echo "Файлы в репозитории:"
+          find . -maxdepth 3 -type f
+
+          ZIP_FILE=$(find . -maxdepth 3 -type f -iname 'HEYTON_LIFE_v0.4*.zip' | head -n 1)
+
+          if [ -z "$ZIP_FILE" ]; then
+            echo "Архив v0.4 не найден!"
+            exit 1
+          fi
+
+          echo "Найден архив: $ZIP_FILE"
+          unzip -o "$ZIP_FILE" -d project
           cp -a project/. .
+
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '17'
+
       - uses: gradle/actions/setup-gradle@v4
+
       - name: Build APK
         run: gradle assembleDebug
+
       - uses: actions/upload-artifact@v4
         with:
           name: heyton-life-v04-apk
